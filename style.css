@@ -41,3 +41,39 @@ html[data-theme="dark"] body {
     background: #101827;
     color: #edf3ff;
 }
+
+/* Helle Buttons im Hellmodus */
+
+html[data-theme="light"] button,
+html[data-theme="light"] .btn,
+html[data-theme="light"] .button,
+html[data-theme="light"] button.secondary,
+html[data-theme="light"] button.alt,
+html[data-theme="light"] .button.secondary,
+html[data-theme="light"] .btn.alt {
+    background: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #93c5fd;
+}
+
+/* Navigation im Hellmodus */
+
+html[data-theme="light"] nav a {
+    background: #e2e8f0;
+    color: #1e40af;
+}
+
+/* Buttons beim Darüberfahren */
+
+html[data-theme="light"] button:hover,
+html[data-theme="light"] .btn:hover,
+html[data-theme="light"] .button:hover {
+    background: #bfdbfe;
+}
+
+/* Gefährliche Aktionen bleiben rot */
+
+html[data-theme="light"] .danger button {
+    background: #dc2626;
+    color: white;
+}
