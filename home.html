@@ -3,19 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Home | OKNOW</title>
     <link rel="stylesheet" href="style.css">
+
     <style>
-        main {
+        #home {
             display: none;
         }
     </style>
 </head>
+
 <body>
 
 <main id="home">
-    <h1>Willkommen!</h1>
-    <p>Hallo, <span id="username"></span>!</p>
+    <h1>Willkommen bei OKNOW!</h1>
+
+    <p>Hallo, <strong id="username"></strong>!</p>
 
     <nav>
         <a href="dashboard.html">Dashboard</a>
@@ -23,60 +27,74 @@
         <a href="link_accounts.html">Konten verknüpfen</a>
     </nav>
 
-    <button id="logout" type="button">Abmelden</button>
+    <button id="logout" type="button">
+        Abmelden
+    </button>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
 
 <script>
-async function start() {
-    try {
-        const response = await fetch("./appwrite-config.json");
-
-        if (!response.ok) {
-            throw new Error("Konfiguration nicht gefunden");
-        }
-
-        const config = await response.json();
-
-        const client = new Appwrite.Client()
-            .setEndpoint(config.endpoint)
-            .setProject(config.projectId);
-
-        const account = new Appwrite.Account(client);
-
-        // Anmeldung überprüfen
-        let user;
-
+    async function start() {
         try {
-            user = await account.get();
-        } catch {
-            window.location.replace("login.html");
-            return;
+            // Appwrite-Konfiguration laden
+            const response = await fetch("./appwrite-config.json");
+
+            if (!response.ok) {
+                throw new Error("Appwrite-Konfiguration fehlt");
+            }
+
+            const config = await response.json();
+
+            // Appwrite verbinden
+            const client = new Appwrite.Client()
+                .setEndpoint(config.endpoint)
+                .setProject(config.projectId);
+
+            const account = new Appwrite.Account(client);
+
+            // Anmeldung überprüfen
+            let user;
+
+            try {
+                user = await account.get();
+            } catch (error) {
+                // Nicht angemeldet
+                window.location.replace("login.html");
+                return;
+            }
+
+            // Angemeldet: Benutzer anzeigen
+            document.getElementById("username").textContent =
+                user.name || user.email;
+
+            document.getElementById("home").style.display = "block";
+
+            // Abmelden
+            document.getElementById("logout").addEventListener(
+                "click",
+                async () => {
+                    try {
+                        await account.deleteSession({
+                            sessionId: "current"
+                        });
+
+                        window.location.replace("index.html");
+                    } catch (error) {
+                        alert("Abmelden fehlgeschlagen: " + error.message);
+                    }
+                }
+            );
+
+        } catch (error) {
+            console.error("Fehler:", error);
+
+            document.body.textContent =
+                "Verbindungsfehler. Bitte versuche es später erneut.";
         }
-
-        // Benutzer ist angemeldet
-        document.getElementById("username").textContent =
-            user.name || user.email;
-
-        document.getElementById("home").style.display = "block";
-
-        // Abmelden
-        document.getElementById("logout").onclick = async () => {
-            await account.deleteSession({
-                sessionId: "current"
-            });
-
-            window.location.replace("index.html");
-        };
-
-    } catch (error) {
-        console.error(error);
-        window.location.replace("login.html");
     }
-}
 
-start();
+    start();
 </script>
 
 </body>
