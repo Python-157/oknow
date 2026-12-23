@@ -1,0 +1,63 @@
+name: Website veröffentlichen
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Repository herunterladen
+        uses: actions/checkout@v4
+
+      - name: Appwrite-Konfiguration erstellen
+        env:
+          APPWRITE_PROJECT_ID: ${{ secrets.APPWRITE_PROJECT_ID }}
+          APPWRITE_ENDPOINT: ${{ secrets.APPWRITE_ENDPOINT }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          project_id = os.environ["APPWRITE_PROJECT_ID"]
+          endpoint = os.environ["APPWRITE_ENDPOINT"]
+
+          if not project_id or not endpoint:
+              raise SystemExit("Appwrite-Konfiguration fehlt!")
+
+          config = {
+              "projectId": project_id,
+              "endpoint": endpoint
+          }
+
+          Path("appwrite-config.json").write_text(
+              json.dumps(config),
+              encoding="utf-8"
+          )
+          PY
+
+      - name: GitHub Pages vorbereiten
+        uses: actions/configure-pages@v5
+
+      - name: Website hochladen
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+
+      - name: Website veröffentlichen
+        id: deployment
+        uses: actions/deploy-pages@v4
