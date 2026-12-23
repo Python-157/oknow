@@ -1,1 +1,505 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><title>Einstellungen | OKNOW</title></head><body data-page="settings"><main><h1>Einstellungen</h1><nav><a href="dashboard.html">Dashboard</a><a href="settings.html">Einstellungen</a><a href="link_accounts.html">Konten</a></nav><p>Profil von <span id="username"></span></p><form id="nameform"><label for="newname">Anzeigename</label><input id="newname" required maxlength="128"><button type="submit">Namen speichern</button></form><a class="button secondary" href="link_accounts.html">Verknüpfte Konten</a><button type="button" data-logout>Abmelden</button><p id="status" role="status" aria-live="polite"></p></main><script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script><script src="appwrite.js"></script><script src="auth.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Einstellungen | OKNOW</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            display: block;
+        }
+
+        main {
+            max-width: 650px;
+            margin: 30px auto;
+        }
+
+        main[hidden] {
+            display: none;
+        }
+
+        section {
+            margin: 20px 0;
+            padding: 18px;
+            border: 1px solid #7775;
+            border-radius: 12px;
+        }
+
+        section h2 {
+            margin-top: 0;
+        }
+
+        .danger {
+            border-color: #e35b5b;
+        }
+
+        .danger button {
+            background: #dc4444;
+            color: white;
+        }
+
+        html[data-theme="light"] body {
+            background: #f1f5f9;
+            color: #111827;
+        }
+
+        html[data-theme="light"] main {
+            background: white;
+            color: #111827;
+        }
+
+        html[data-theme="light"] p {
+            color: #374151;
+        }
+
+        html[data-theme="light"] input {
+            background: white;
+            color: #111827;
+        }
+
+        html[data-theme="light"] a {
+            color: #1557b0;
+        }
+
+        #message {
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+
+<main id="settings" hidden>
+
+    <h1>Kontoeinstellungen</h1>
+
+    <p>
+        <a href="home.html">Zurück zu Home</a>
+    </p>
+
+    <section>
+        <h2>Mein Profil</h2>
+
+        <p>
+            <strong>Benutzername:</strong>
+            <span id="username"></span>
+        </p>
+
+        <p>
+            <strong>E-Mail:</strong>
+            <span id="email"></span>
+        </p>
+
+        <form id="nameForm">
+            <label for="newName">Anzeigenamen ändern</label>
+
+            <input
+                id="newName"
+                type="text"
+                maxlength="128"
+                required
+            >
+
+            <button type="submit">
+                Anzeigenamen speichern
+            </button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Darstellung</h2>
+
+        <button id="darkMode" type="button">
+            Dunkelmodus
+        </button>
+
+        <button id="lightMode" type="button">
+            Hellmodus
+        </button>
+    </section>
+
+    <section>
+        <h2>Konten verknüpfen</h2>
+
+        <p>
+            Verbinde Google, Discord oder Spotify,
+            damit du dich schneller anmelden kannst.
+        </p>
+
+        <a href="link_accounts.html">
+            Verknüpfte Konten verwalten
+        </a>
+    </section>
+
+    <section>
+        <h2>E-Mail-Verifizierung</h2>
+
+        <p id="verificationStatus"></p>
+
+        <button id="sendVerification" type="button">
+            Bestätigungs-E-Mail senden
+        </button>
+    </section>
+
+    <section>
+        <h2>E-Mail ändern</h2>
+
+        <form id="emailForm">
+
+            <label for="newEmail">
+                Neue E-Mail-Adresse
+            </label>
+
+            <input
+                id="newEmail"
+                type="email"
+                autocomplete="email"
+                required
+            >
+
+            <label for="emailPassword">
+                Aktuelles Passwort
+            </label>
+
+            <input
+                id="emailPassword"
+                type="password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">
+                E-Mail ändern
+            </button>
+        </form>
+
+        <p>
+            Die neue E-Mail-Adresse muss anschließend
+            bestätigt werden.
+        </p>
+    </section>
+
+    <section>
+        <h2>Passwort ändern</h2>
+
+        <form id="passwordForm">
+
+            <label for="oldPassword">
+                Aktuelles Passwort
+            </label>
+
+            <input
+                id="oldPassword"
+                type="password"
+                autocomplete="current-password"
+                required
+            >
+
+            <label for="newPassword">
+                Neues Passwort
+            </label>
+
+            <input
+                id="newPassword"
+                type="password"
+                autocomplete="new-password"
+                minlength="10"
+                maxlength="256"
+                required
+            >
+
+            <label for="confirmPassword">
+                Neues Passwort bestätigen
+            </label>
+
+            <input
+                id="confirmPassword"
+                type="password"
+                autocomplete="new-password"
+                minlength="10"
+                maxlength="256"
+                required
+            >
+
+            <button type="submit">
+                Passwort ändern
+            </button>
+        </form>
+
+        <p>
+            Mindestens 10 Zeichen, ein Großbuchstabe,
+            ein Kleinbuchstabe und eine Zahl.
+        </p>
+    </section>
+
+    <section>
+        <h2>Sitzung</h2>
+
+        <button id="logout" type="button">
+            Abmelden
+        </button>
+    </section>
+
+    <section class="danger">
+        <h2>Konto löschen</h2>
+
+        <p>
+            Vor der endgültigen Löschung musst du
+            deine Identität erneut bestätigen.
+        </p>
+
+        <button id="deleteAccount" type="button">
+            Kontolöschung vorbereiten
+        </button>
+    </section>
+
+    <p id="message" role="status" aria-live="polite"></p>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+
+<script>
+let account;
+let user;
+
+function message(text) {
+    document.getElementById("message").textContent = text;
+}
+
+function validPassword(password) {
+    return password.length >= 10 &&
+           password.length <= 256 &&
+           /[A-Z]/.test(password) &&
+           /[a-z]/.test(password) &&
+           /[0-9]/.test(password);
+}
+
+function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("oknow-theme", theme);
+}
+
+setTheme(localStorage.getItem("oknow-theme") || "dark");
+
+async function start() {
+    try {
+        const response = await fetch("./appwrite-config.json");
+
+        if (!response.ok) {
+            throw new Error("Appwrite-Konfiguration fehlt.");
+        }
+
+        const config = await response.json();
+
+        const client = new Appwrite.Client()
+            .setEndpoint(config.endpoint)
+            .setProject(config.projectId);
+
+        account = new Appwrite.Account(client);
+
+        try {
+            user = await account.get();
+        } catch (error) {
+            if (error.code === 401) {
+                location.replace("login.html");
+                return;
+            }
+
+            throw error;
+        }
+
+        document.getElementById("username").textContent =
+            user.name || "Benutzer";
+
+        document.getElementById("email").textContent =
+            user.email;
+
+        document.getElementById("newName").value =
+            user.name || "";
+
+        updateVerificationStatus();
+
+        document.getElementById("settings").hidden = false;
+
+    } catch (error) {
+        console.error(error);
+        message(error.message);
+    }
+}
+
+function updateVerificationStatus() {
+    document.getElementById("verificationStatus").textContent =
+        user.emailVerification
+            ? "Deine E-Mail ist bestätigt."
+            : "Deine E-Mail ist noch nicht bestätigt.";
+}
+
+// Anzeigenamen ändern
+document.getElementById("nameForm")
+    .addEventListener("submit", async event => {
+        event.preventDefault();
+
+        try {
+            const name =
+                document.getElementById("newName").value.trim();
+
+            if (!name) {
+                message("Bitte einen Namen eingeben.");
+                return;
+            }
+
+            await account.updateName({ name });
+
+            user = await account.get();
+
+            document.getElementById("username").textContent =
+                user.name;
+
+            message("Anzeigename gespeichert.");
+
+        } catch (error) {
+            message(error.message);
+        }
+    });
+
+// Dunkelmodus
+document.getElementById("darkMode")
+    .addEventListener("click", () => {
+        setTheme("dark");
+    });
+
+// Hellmodus
+document.getElementById("lightMode")
+    .addEventListener("click", () => {
+        setTheme("light");
+    });
+
+// E-Mail-Verifizierung
+document.getElementById("sendVerification")
+    .addEventListener("click", async () => {
+        try {
+            await account.createVerification({
+                url: new URL("verify.html", location.href).href
+            });
+
+            message("Bestätigungs-E-Mail angefordert.");
+
+        } catch (error) {
+            message(error.message);
+        }
+    });
+
+// E-Mail ändern
+document.getElementById("emailForm")
+    .addEventListener("submit", async event => {
+        event.preventDefault();
+
+        try {
+            const email =
+                document.getElementById("newEmail").value.trim();
+
+            const password =
+                document.getElementById("emailPassword").value;
+
+            await account.updateEmail({
+                email,
+                password
+            });
+
+            await account.createVerification({
+                url: new URL("verify.html", location.href).href
+            });
+
+            user = await account.get();
+
+            document.getElementById("email").textContent =
+                user.email;
+
+            updateVerificationStatus();
+
+            event.target.reset();
+
+            message(
+                "E-Mail geändert. Bitte bestätige die neue Adresse."
+            );
+
+        } catch (error) {
+            message(error.message);
+        }
+    });
+
+// Passwort ändern
+document.getElementById("passwordForm")
+    .addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const oldPassword =
+            document.getElementById("oldPassword").value;
+
+        const newPassword =
+            document.getElementById("newPassword").value;
+
+        const confirmPassword =
+            document.getElementById("confirmPassword").value;
+
+        if (newPassword !== confirmPassword) {
+            message("Die neuen Passwörter stimmen nicht überein.");
+            return;
+        }
+
+        if (!validPassword(newPassword)) {
+            message(
+                "Das Passwort erfüllt die Sicherheitsregeln nicht."
+            );
+            return;
+        }
+
+        try {
+            await account.updatePassword({
+                password: newPassword,
+                oldPassword
+            });
+
+            event.target.reset();
+
+            message("Passwort erfolgreich geändert.");
+
+        } catch (error) {
+            message(error.message);
+        }
+    });
+
+// Abmelden
+document.getElementById("logout")
+    .addEventListener("click", async () => {
+        try {
+            await account.deleteSession({
+                sessionId: "current"
+            });
+
+            location.replace("index.html");
+
+        } catch (error) {
+            message(error.message);
+        }
+    });
+
+// Sichere Kontolöschung vorbereiten
+document.getElementById("deleteAccount")
+    .addEventListener("click", () => {
+        message(
+            "Die Kontolöschung wird erst freigeschaltet, " +
+            "wenn die erneute Anmeldung und die serverseitige " +
+            "Sicherheitsprüfung eingerichtet sind."
+        );
+    });
+
+start();
+</script>
+
+</body>
+</html>
