@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>E-Mail bestätigen | OKNOW</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<main>
+    <h1>E-Mail bestätigen</h1>
+
+    <p id="message" role="status">
+        Bestätigung wird überprüft...
+    </p>
+
+    <a href="login.html">Zur Anmeldung</a>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+<script src="account-extra.js"></script>
+
+<script>
+async function verifyEmail() {
+    const params = new URLSearchParams(location.search);
+
+    const userId = params.get("userId");
+    const secret = params.get("secret");
+
+    if (!userId || !secret) {
+        showMessage("Ungültiger Bestätigungslink.");
+        return;
+    }
+
+    try {
+        const account = await getAccount();
+
+        await account.updateVerification({
+            userId,
+            secret
+        });
+
+        history.replaceState({}, "", "verify.html");
+
+        showMessage("Deine E-Mail wurde erfolgreich bestätigt!");
+
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
+
+verifyEmail();
+</script>
+
+</body>
+</html>
