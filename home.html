@@ -1,1 +1,83 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><title>OKNOW</title></head><body data-page="home"><main><h1>Home</h1><nav class="row"><a href="home.html">Home</a><a href="dashboard.html">Dashboard</a><a href="settings.html">Einstellungen</a><a href="link_accounts.html">Konten</a></nav><p>Willkommen, <strong id="username"></strong>!</p><p>Du bist angemeldet.</p><button type="button" data-logout>Abmelden</button><p id="status" role="status" aria-live="polite"></p></main><script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script><script src="appwrite.js"></script><script src="auth.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | OKNOW</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        main {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<main id="home">
+    <h1>Willkommen!</h1>
+    <p>Hallo, <span id="username"></span>!</p>
+
+    <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="settings.html">Einstellungen</a>
+        <a href="link_accounts.html">Konten verknüpfen</a>
+    </nav>
+
+    <button id="logout" type="button">Abmelden</button>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+
+<script>
+async function start() {
+    try {
+        const response = await fetch("./appwrite-config.json");
+
+        if (!response.ok) {
+            throw new Error("Konfiguration nicht gefunden");
+        }
+
+        const config = await response.json();
+
+        const client = new Appwrite.Client()
+            .setEndpoint(config.endpoint)
+            .setProject(config.projectId);
+
+        const account = new Appwrite.Account(client);
+
+        // Anmeldung überprüfen
+        let user;
+
+        try {
+            user = await account.get();
+        } catch {
+            window.location.replace("login.html");
+            return;
+        }
+
+        // Benutzer ist angemeldet
+        document.getElementById("username").textContent =
+            user.name || user.email;
+
+        document.getElementById("home").style.display = "block";
+
+        // Abmelden
+        document.getElementById("logout").onclick = async () => {
+            await account.deleteSession({
+                sessionId: "current"
+            });
+
+            window.location.replace("index.html");
+        };
+
+    } catch (error) {
+        console.error(error);
+        window.location.replace("login.html");
+    }
+}
+
+start();
+</script>
+
+</body>
+</html>
